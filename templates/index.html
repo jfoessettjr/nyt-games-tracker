@@ -2,6 +2,32 @@
 {% block content %}
 <h1>NYT Games – Log</h1>
 
+<div class="flex-row">
+  <form method="get" action="{{ url_for('index') }}">
+    <label for="game-filter"><strong>Filter by game</strong></label><br>
+    <select id="game-filter" name="game">
+      <option value="all" {% if selected_game == 'all' %}selected{% endif %}>All games</option>
+
+      {# Common NYT games hard-coded #}
+      {% set common_games = ['Wordle', 'Mini', 'Connections', 'Spelling Bee'] %}
+      {% for g in common_games %}
+        <option value="{{ g }}" {% if selected_game == g %}selected{% endif %}>{{ g }}</option>
+      {% endfor %}
+
+      {# Any other games you've logged (from DB) #}
+      {% for g in game_names %}
+        {% if g not in common_games %}
+          <option value="{{ g }}" {% if selected_game == g %}selected{% endif %}>{{ g }}</option>
+        {% endif %}
+      {% endfor %}
+    </select>
+    <button type="submit">Apply</button>
+  </form>
+</div>
+
+<hr>
+
+<h2>Add single result</h2>
 <form method="post">
   <div>
     <label>Game name</label><br>
@@ -24,7 +50,19 @@
   </div>
 </form>
 
-<h2 style="margin-top: 2rem;">Recent results</h2>
+<hr>
+
+<h2>Import from CSV</h2>
+<p style="font-size: 0.9rem;">
+Expected columns (header row): <code>game_name, score, time, played_date</code><br>
+Date format: <code>YYYY-MM-DD</code>, Time format: <code>MM:SS</code> or <code>HH:MM:SS</code>.
+</p>
+<form method="post" action="{{ url_for('import_csv') }}" enctype="multipart/form-data">
+  <input type="file" name="file" accept=".csv" required>
+  <button type="submit">Import CSV</button>
+</form>
+
+<h2 style="margin-top: 2rem;">Recent results{% if selected_game != 'all' %} – {{ selected_game }}{% endif %}</h2>
 <table>
   <thead>
     <tr>
@@ -39,7 +77,11 @@
   {% for r in results %}
     <tr>
       <td>{{ r.played_date.strftime('%Y-%m-%d') }}</td>
-      <td>{{ r.game_name }}</td>
+      <td>
+        <a href+"{{ url_for('game_detail', game_name=r.game_name) }}">
+        {{ r.game_name }}
+        </a>
+      </td>
       <td>{{ r.score }}</td>
       <td>{{ r.formatted_time() }}</td>
       <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>

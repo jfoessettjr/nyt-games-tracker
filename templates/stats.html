@@ -1,4 +1,10 @@
 {% extends "base.html" %}
+
+{% block extra_head %}
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
 {% block content %}
 <h1>Stats & Patterns</h1>
 
@@ -16,7 +22,11 @@
   <tbody>
   {% for row in score_stats %}
     <tr>
-      <td>{{ row.game_name }}</td>
+      <td>
+        <a href="{{ url_for('game_detail', game_name=row.game_name) }}">
+          {{ row.game_name }}
+        </a>
+      </td>
       <td>{{ row.count }}</td>
       <td>{{ "%.2f"|format(row.avg_score or 0) }}</td>
       <td>{{ row.max_score }}</td>
@@ -27,6 +37,8 @@
   {% endfor %}
   </tbody>
 </table>
+
+<canvas id="scoreByGameChart" style="margin-top: 1.5rem; max-height: 300px;"></canvas>
 
 <h2 style="margin-top: 2rem;">Time by game (only when recorded)</h2>
 <table>
@@ -42,7 +54,11 @@
   <tbody>
   {% for row in time_stats %}
     <tr>
-      <td>{{ row.game_name }}</td>
+      <td>
+        <a href="{{ url_for('game_detail', game_name=row.game_name) }}">
+          {{ row.game_name }}
+        </a>
+      </td>
       <td>{{ row.count }}</td>
       <td>{{ "%.1f"|format(row.avg_time or 0) }}</td>
       <td>{{ row.min_time }}</td>
@@ -73,4 +89,53 @@
   {% endfor %}
   </tbody>
 </table>
+
+<canvas id="gamesPerDayChart" style="margin-top: 1.5rem; max-height: 300px;"></canvas>
+
+<script>
+  // Data from Flask -> JS
+  const scoreLabels = {{ score_labels|tojson }};
+  const scoreAvgs   = {{ score_avgs|tojson }};
+  const recentLabels = {{ recent_labels|tojson }};
+  const recentValues = {{ recent_values|tojson }};
+
+  // Avg score by game (bar chart)
+  const ctx1 = document.getElementById('scoreByGameChart').getContext('2d');
+  new Chart(ctx1, {
+    type: 'bar',
+    data: {
+      labels: scoreLabels,
+      datasets: [{
+        label: 'Average score',
+        data: scoreAvgs
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+
+  // Games per day (line chart)
+  const ctx2 = document.getElementById('gamesPerDayChart').getContext('2d');
+  new Chart(ctx2, {
+    type: 'line',
+    data: {
+      labels: recentLabels,
+      datasets: [{
+        label: 'Games logged',
+        data: recentValues,
+        tension: 0.2
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
 {% endblock %}

@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block extra_head %}
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+{% endblock %}
+
+{% block content %}
+<h1>{{ game_name }} – Details</h1>
+
+<p><a href="{{ url_for('index', game=game_name) }}">Back to entries filtered by {{ game_name }}</a></p>
+
+{% if not results %}
+  <p>No results recorded yet for {{ game_name }}.</p>
+  {% endblock %}
+  {% exit %}
+{% endif %}
+
+<h2>Overall stats</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Plays</th>
+      <th>Avg score</th>
+      <th>Best</th>
+      <th>Worst</th>
+    </tr>
+  </thead>
+  <tbody>
+    <tr>
+      <td>{{ score_stats.count }}</td>
+      <td>{{ "%.2f"|format(score_stats.avg_score or 0) }}</td>
+      <td>{{ score_stats.min_score }}</td>
+      <td>{{ score_stats.max_score }}</td>
+    </tr>
+  </tbody>
+</table>
+
+{% if time_stats and time_stats.count > 0 %}
+  <h2 style="margin-top: 1.5rem;">Time stats (when recorded)</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Plays with time</th>
+        <th>Avg time (s)</th>
+        <th>Fastest (s)</th>
+        <th>Slowest (s)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ time_stats.count }}</td>
+        <td>{{ "%.1f"|format(time_stats.avg_time or 0) }}</td>
+        <td>{{ time_stats.min_time }}</td>
+        <td>{{ time_stats.max_time }}</td>
+      </tr>
+    </tbody>
+  </table>
+{% endif %}
+
+{% if wordle_metrics %}
+  <h2 style="margin-top: 2rem;">Wordle-specific metrics</h2>
+  <table>
+    <thead>
+      <tr>
+        <th>Total plays</th>
+        <th>Avg score (all)</th>
+        <th>Avg score (last 7)</th>
+        <th>Current streak (days)</th>
+        <th>Best streak (days)</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td>{{ wordle_metrics.total_plays }}</td>
+        <td>
+          {% if wordle_metrics.avg_score is not none %}
+            {{ "%.2f"|format(wordle_metrics.avg_score) }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>
+          {% if wordle_metrics.avg_last_7 is not none %}
+            {{ "%.2f"|format(wordle_metrics.avg_last_7) }}
+          {% else %}
+            -
+          {% endif %}
+        </td>
+        <td>{{ wordle_metrics.current_streak_days }}</td>
+        <td>{{ wordle_metrics.best_streak_days }}</td>
+      </tr>
+    </tbody>
+  </table>
+
+  <h3 style="margin-top: 1rem;">Score distribution</h3>
+  <table>
+    <thead>
+      <tr>
+        <th>Score</th>
+        <th>Count</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for score, count in wordle_metrics.score_distribution.items() | sort %}
+        <tr>
+          <td>{{ score }}</td>
+          <td>{{ count }}</td>
+        </tr>
+      {% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+
+<h2 style="margin-top: 2rem;">Scores over time</h2>
+<canvas id="scoreOverTimeChart" style="max-height: 300px;"></canvas>
+
+<h2 style="margin-top: 2rem;">All results for {{ game_name }}</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Score</th>
+      <th>Time</th>
+      <th>Logged at</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in results %}
+    <tr>
+      <td>{{ r.played_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ r.score }}</td>
+      <td>{{ r.formatted_time() }}</td>
+      <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<script>
+  const dateLabels = {{ date_labels|tojson }};
+  const scoreValues = {{ score_values|tojson }};
+
+  const ctx = document.getElementById('scoreOverTimeChart').getContext('2d');
+  new Chart(ctx, {
+    type: 'line',
+    data: {
+      labels: dateLabels,
+      datasets: [{
+        label: 'Score',
+        data: scoreValues,
+        tension: 0.2
+      }]
+    },
+    options: {
+      responsive: true,
+      scales: {
+        y: { beginAtZero: true }
+      }
+    }
+  });
+</script>
+{% endblock %}

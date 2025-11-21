@@ -14,7 +14,9 @@
     th { background: #edf2f7; }
     input, select { padding: 0.4rem 0.6rem; margin: 0.2rem 0; }
     button { padding: 0.4rem 0.8rem; cursor: pointer; }
+    .flex-row { display: flex; gap: 1rem; flex-wrap: wrap; align-items: flex-end; }
   </style>
+  {% block extra_head %}{% endblock %}
 </head>
 <body>
 <header>
