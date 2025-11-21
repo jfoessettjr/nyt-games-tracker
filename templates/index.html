@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>NYT Games – Log</h1>
+
+<form method="post">
+  <div>
+    <label>Game name</label><br>
+    <input name="game_name" placeholder="Connections, Mini, Wordle..." required>
+  </div>
+  <div>
+    <label>Score</label><br>
+    <input name="score" type="number" step="1" required>
+  </div>
+  <div>
+    <label>Time (optional, MM:SS or HH:MM:SS)</label><br>
+    <input name="time" placeholder="03:21">
+  </div>
+  <div>
+    <label>Date (optional, default = today)</label><br>
+    <input name="played_date" type="date">
+  </div>
+  <div style="margin-top: 0.5rem">
+    <button type="submit">Add result</button>
+  </div>
+</form>
+
+<h2 style="margin-top: 2rem;">Recent results</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Game</th>
+      <th>Score</th>
+      <th>Time</th>
+      <th>Logged at</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for r in results %}
+    <tr>
+      <td>{{ r.played_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ r.game_name }}</td>
+      <td>{{ r.score }}</td>
+      <td>{{ r.formatted_time() }}</td>
+      <td>{{ r.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+    </tr>
+  {% else %}
+    <tr>
+      <td colspan="5">No results yet. Add your first game above!</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

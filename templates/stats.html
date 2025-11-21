@@ -1,0 +1,76 @@
+{% extends "base.html" %}
+{% block content %}
+<h1>Stats & Patterns</h1>
+
+<h2>Score by game</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Game</th>
+      <th>Plays</th>
+      <th>Avg score</th>
+      <th>Best</th>
+      <th>Worst</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in score_stats %}
+    <tr>
+      <td>{{ row.game_name }}</td>
+      <td>{{ row.count }}</td>
+      <td>{{ "%.2f"|format(row.avg_score or 0) }}</td>
+      <td>{{ row.max_score }}</td>
+      <td>{{ row.min_score }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No data yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 style="margin-top: 2rem;">Time by game (only when recorded)</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Game</th>
+      <th>Plays</th>
+      <th>Avg time (s)</th>
+      <th>Fastest (s)</th>
+      <th>Slowest (s)</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in time_stats %}
+    <tr>
+      <td>{{ row.game_name }}</td>
+      <td>{{ row.count }}</td>
+      <td>{{ "%.1f"|format(row.avg_time or 0) }}</td>
+      <td>{{ row.min_time }}</td>
+      <td>{{ row.max_time }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="5">No time data yet.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2 style="margin-top: 2rem;">Last 30 days – number of games per day</h2>
+<table>
+  <thead>
+    <tr>
+      <th>Date</th>
+      <th>Games logged</th>
+    </tr>
+  </thead>
+  <tbody>
+  {% for row in recent_counts %}
+    <tr>
+      <td>{{ row.played_date.strftime('%Y-%m-%d') }}</td>
+      <td>{{ row.count }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="2">No games in the last 30 days.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}
